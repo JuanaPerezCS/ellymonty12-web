@@ -9,7 +9,7 @@ class PongMenu:
 
     def __init__(self, root):
         self.root = root
-        self.root.title("Pong Arena - Multiplayer")
+        self.root.title("Pong - Multiplayer")
         self.root.geometry("500x450")
         self.root.resizable(False, False)
         self.root.configure(bg="#101827")
@@ -18,6 +18,7 @@ class PongMenu:
 
     def create_interface(self):
 
+        # Main title
         title = tk.Label(
             self.root,
             text="PONG ARENA",
@@ -53,6 +54,7 @@ class PongMenu:
             bg="#1E293B"
         ).pack(pady=(0, 20))
 
+        # Username
         tk.Label(
             login_frame,
             text="Username",
@@ -62,11 +64,12 @@ class PongMenu:
 
         self.username_entry = tk.Entry(
             login_frame,
-            font=("Times", 15),
+            font=("Arial", 13),
             width=35
         )
         self.username_entry.pack(pady=(5, 15))
 
+        # Server IP
         tk.Label(
             login_frame,
             text="Server IP Address",
@@ -82,7 +85,8 @@ class PongMenu:
         self.ip_entry.insert(0, "127.0.0.1")
         self.ip_entry.pack(pady=(5, 20))
 
-        connect_button = tk.Button(
+        # Connect button
+        self.connect_button = tk.Button(
             login_frame,
             text="CONNECT TO GAME",
             font=("Arial", 11, "bold"),
@@ -92,8 +96,9 @@ class PongMenu:
             width=25,
             command=self.connect
         )
-        connect_button.pack(pady=5)
+        self.connect_button.pack(pady=5)
 
+        # Exit button
         exit_button = tk.Button(
             self.root,
             text="EXIT GAME",
@@ -110,6 +115,7 @@ class PongMenu:
         username = self.username_entry.get().strip()
         server_ip = self.ip_entry.get().strip()
 
+        # Validate username
         if not username:
             messagebox.showerror(
                 "Login Error",
@@ -117,6 +123,7 @@ class PongMenu:
             )
             return
 
+        # Validate server IP
         if not server_ip:
             messagebox.showerror(
                 "Connection Error",
@@ -124,8 +131,13 @@ class PongMenu:
             )
             return
 
+        # Locate client.py
+        project_folder = os.path.dirname(
+            os.path.abspath(__file__)
+        )
+
         client_path = os.path.join(
-            os.path.dirname(os.path.abspath(__file__)),
+            project_folder,
             "client.py"
         )
 
@@ -137,16 +149,23 @@ class PongMenu:
             return
 
         try:
-            subprocess.Popen([
-                sys.executable,
-                client_path,
-                server_ip,
-                username
-            ])
 
+            # Launch the multiplayer client
+            subprocess.Popen(
+                [
+                    sys.executable,
+                    client_path,
+                    server_ip,
+                    username
+                ],
+                cwd=project_folder
+            )
+
+            # Close menu after launching client
             self.root.destroy()
 
         except OSError as error:
+
             messagebox.showerror(
                 "Launch Error",
                 str(error)
@@ -156,5 +175,8 @@ class PongMenu:
 if __name__ == "__main__":
 
     root = tk.Tk()
+
     app = PongMenu(root)
+
     root.mainloop()
+
